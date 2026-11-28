@@ -1,5 +1,9 @@
 # Learning Lab — Laboratório do Pesquisador
 
+## Regras do Firestore
+
+O modo de turma usa o projeto `laboratoriodopesquisador`. Antes de publicar regras, confirme esse ID no [console do projeto](https://console.firebase.google.com/project/laboratoriodopesquisador/firestore/databases/-default-/security/rules). O arquivo [firestore.rules.template](firestore.rules.template) contém a revisão de referência. Na cópia para o console, substitua `EMAIL_ORIENTADOR` pela conta Google já autorizada na revisão ativa.
+
 ## Disponibilidade e novidades — 24 de outubro de 2026
 
 **Público e gratuito**: [Delineamentos](https://laboratorio-de-pesquisa.drmarionascimento.com.br/delineamentos/) e [Instrumentos de Coleta](https://laboratorio-de-pesquisa.drmarionascimento.com.br/instrumentos-de-coleta/) podem ser estudados individualmente. O modo de turma tem seus próprios controles e depende dos serviços configurados; a entrada pública do estudo individual não implica liberação do painel de acompanhamento docente.
