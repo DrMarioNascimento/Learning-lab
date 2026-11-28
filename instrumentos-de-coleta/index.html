@@ -85,12 +85,52 @@ function openTeacherQR(){if(!T.codigo)return;const link=roomLink(),qr='https://a
 function closeTeacherQR(){const w=$('#teacherQrModal');if(w)w.remove()}
 function saveTeacherSession(){try{sessionStorage.setItem('ic_sessao_orientador',JSON.stringify({codigo:T.codigo,alunos:T.alunos}))}catch(e){}}
 function listenTeacherRoom(codigo){if(!codigo)return;if(T.unsubscribe)T.unsubscribe();T.unsubscribe=LabFB.ouvirAlunos(codigo,list=>{T.alunos=list.filter(x=>x.projeto==='instrumentos-coleta');saveTeacherSession();if(S.screen==='teacher')render()})}
-async function createTeacherRoom(){try{const fb=await waitForLabFB(),codigo='IC'+String(Math.floor(1000+Math.random()*9000));await fb.criarSessao(codigo);T.codigo=codigo;T.alunos=[];saveTeacherSession();listenTeacherRoom(codigo);render()}catch(e){console.error(e);notice('Não foi possível criar a sala.')}}
-async function closeTeacherRoom(){if(!T.codigo)return;if(!confirm('Encerrar esta sessão? Os alunos não poderão mais entrar.'))return;await LabFB.encerrarSessao(T.codigo);if(T.unsubscribe)T.unsubscribe();T.unsubscribe=null;T.codigo='';T.alunos=[];sessionStorage.removeItem('ic_sessao_orientador');render()}
+let teacherRoomBusy = false;
+async function createTeacherRoom(){
+  if(teacherRoomBusy || T.codigo) return;
+  teacherRoomBusy = true;
+  try{
+    const fb = await waitForLabFB();
+    T.codigo = await fb.criarSessao();
+    T.alunos = [];
+    saveTeacherSession();
+    listenTeacherRoom(T.codigo);
+    render();
+  }catch(e){
+    console.error(e);
+    notice('Não foi possível criar a sala.');
+  }finally{
+    teacherRoomBusy = false;
+  }
+}
+async function closeTeacherRoom(){
+  if(!T.codigo || teacherRoomBusy || !confirm('Encerrar esta sessão? Os alunos não poderão mais entrar.')) return;
+  teacherRoomBusy = true;
+  try{
+    await LabFB.encerrarSessao(T.codigo);
+    if(T.unsubscribe) T.unsubscribe();
+    T.unsubscribe = null;
+    T.codigo = '';
+    T.alunos = [];
+    sessionStorage.removeItem('ic_sessao_orientador');
+    render();
+  }catch(e){
+    console.error(e);
+    notice('Não foi possível encerrar a sala. Confira a conexão e tente de novo.');
+  }finally{
+    teacherRoomBusy = false;
+  }
+}
 function leaveTeacher(){S.screen='home';render()}
-function copyRoomCode(){navigator.clipboard?.writeText(T.codigo);notice('Código copiado.')}function copyRoomLink(){navigator.clipboard?.writeText(roomLink());notice('Link da sala copiado.')}function exportStudents(){if(!T.alunos.length){notice('Ainda não há alunos para exportar.');return}const cols=['Nome','Subárea','Status','Progresso','Desempenho','Acertos iniciais','Acertos orientados','Erros persistentes'];const lines=[cols,...T.alunos.map(a=>[a.nome,a.subarea,a.status,a.progresso,a.pontuacao,a.iniciais||0,a.orientados||0,a.persistentes||0])].map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='instrumentos-coleta-'+T.codigo+'.csv';a.click();URL.revokeObjectURL(a.href)}
+function copyRoomCode(){navigator.clipboard?.writeText(T.codigo);notice('Código copiado.')}function copyRoomLink(){navigator.clipboard?.writeText(roomLink());notice('Link da sala copiado.')}
+function csvCell(value){
+  let text = String(value ?? '');
+  if(typeof value === 'string' && /^[\s\uFEFF]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+function exportStudents(){if(!T.alunos.length){notice('Ainda não há alunos para exportar.');return}const cols=['Nome','Subárea','Status','Progresso','Desempenho','Acertos iniciais','Acertos orientados','Erros persistentes'];const lines=[cols,...T.alunos.map(a=>[a.nome,a.subarea,a.status,a.progresso,a.pontuacao,a.iniciais||0,a.orientados||0,a.persistentes||0])].map(r=>r.map(csvCell).join(';')).join('\n');const blob=new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='instrumentos-coleta-'+T.codigo+'.csv';a.click();URL.revokeObjectURL(a.href)}
 function reportVerdict(n){return n>=85?'Estratégia metodologicamente consistente':n>=60?'Estratégia adequada, com ajustes necessários':'Escolha instrumental precisa ser revista'}
-function studentReportHTML(a){const comps=(a.componentes||[]).map(c=>`<div class="report-component"><span><b>${esc(c.nome)}</b><br><small>Peso ${c.peso}%</small></span><strong>${Math.round(c.pct)}%</strong></div>`).join(''),dims=(a.dimensoes||[]).map(d=>`<div class="barrow"><span>${esc(d.nome)}</span><div class="bar"><i style="width:${Math.round(d.pct)}%"></i></div><b>${Math.round(d.pct)}</b></div>`).join('');return `<div class="student-report" id="studentReportArea"><div class="student-report-head"><span class="eyebrow">Laboratório do Pesquisador</span><h2>Parecer Final — Instrumentos de Coleta</h2><b>${esc(a.nome||'Aluno')}</b><br><span>${esc(a.subarea||'Subárea não informada')}</span></div><div class="student-report-score">${Math.round(a.pontuacao||0)}<small>%</small></div><h3 style="text-align:center;color:var(--green)">${reportVerdict(a.pontuacao||0)}</h3><div class="report-kpis"><div class="report-kpi"><b>${a.iniciais||0}</b><span>iniciais</span></div><div class="report-kpi"><b>${a.orientados||0}</b><span>orientados</span></div><div class="report-kpi"><b>${a.persistentes||0}</b><span>persistentes</span></div></div><span class="eyebrow">Desempenho ponderado</span>${comps||'<p class="muted">Detalhamento indisponível para este registro.</p>'}<span class="eyebrow">Competências mobilizadas</span>${dims||'<p class="muted">Detalhamento indisponível para este registro.</p>'}<p class="report-note"><b>Verificação metodológica:</b> resultado produzido no percurso formativo do Laboratório do Pesquisador. Acertos após a orientação recebem crédito parcial.</p><div class="footer">Laboratório do Pesquisador — Instrumentos de Coleta<br>Prof. Dr. Mário César Nascimento ©</div></div>`}
+function studentReportHTML(a){const comps=(Array.isArray(a.componentes)?a.componentes.filter(Boolean):[]).map(c=>`<div class="report-component"><span><b>${esc(c.nome)}</b><br><small>Peso ${esc(c.peso)}%</small></span><strong>${Math.round(c.pct)}%</strong></div>`).join(''),dims=(Array.isArray(a.dimensoes)?a.dimensoes.filter(Boolean):[]).map(d=>`<div class="barrow"><span>${esc(d.nome)}</span><div class="bar"><i style="width:${Math.round(d.pct)}%"></i></div><b>${Math.round(d.pct)}</b></div>`).join('');return `<div class="student-report" id="studentReportArea"><div class="student-report-head"><span class="eyebrow">Laboratório do Pesquisador</span><h2>Parecer Final — Instrumentos de Coleta</h2><b>${esc(a.nome||'Aluno')}</b><br><span>${esc(a.subarea||'Subárea não informada')}</span></div><div class="student-report-score">${Math.round(a.pontuacao||0)}<small>%</small></div><h3 style="text-align:center;color:var(--green)">${reportVerdict(a.pontuacao||0)}</h3><div class="report-kpis"><div class="report-kpi"><b>${esc(a.iniciais||0)}</b><span>iniciais</span></div><div class="report-kpi"><b>${esc(a.orientados||0)}</b><span>orientados</span></div><div class="report-kpi"><b>${esc(a.persistentes||0)}</b><span>persistentes</span></div></div><span class="eyebrow">Desempenho ponderado</span>${comps||'<p class="muted">Detalhamento indisponível para este registro.</p>'}<span class="eyebrow">Competências mobilizadas</span>${dims||'<p class="muted">Detalhamento indisponível para este registro.</p>'}<p class="report-note"><b>Verificação metodológica:</b> resultado produzido no percurso formativo do Laboratório do Pesquisador. Acertos após a orientação recebem crédito parcial.</p><div class="footer">Laboratório do Pesquisador — Instrumentos de Coleta<br>Prof. Dr. Mário César Nascimento ©</div></div>`}
 function openStudentReport(i){const a=T.alunos[i];if(!a)return;const w=document.createElement('div');w.className='modal-backdrop';w.id='studentReportModal';w.innerHTML=`<div class="modal-box report-modal">${studentReportHTML(a)}<div class="report-modal-actions no-print"><button class="btn gold" onclick="exportStudentImage()">Exportar imagem</button><button class="btn secondary" onclick="printStudentReport()">Salvar em PDF</button></div><button class="btn ghost block no-print" onclick="$('#studentReportModal').remove()">← Voltar à turma</button></div>`;document.body.appendChild(w)}
 function reportFileName(){const n=T.alunos.find(a=>a.nome===$('#studentReportArea')?.querySelector('.student-report-head b')?.textContent)?.nome||'aluno';return 'parecer-'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 async function exportStudentImage(){if(!window.html2canvas){notice('O recurso de imagem ainda está carregando.');return}const area=$('#studentReportArea'),canvas=await html2canvas(area,{scale:2,backgroundColor:'#f3ede0',useCORS:true});const a=document.createElement('a');a.download=reportFileName()+'.png';a.href=canvas.toDataURL('image/png');a.click()}
@@ -135,7 +175,7 @@ function notice(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidde
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import{getFirestore,doc,setDoc,getDoc,updateDoc,collection,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import{getFirestore,doc,setDoc,getDoc,updateDoc,runTransaction,collection,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut}from"https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyAXjrSQUbsK9EMp5gxMyFHzQjIVDIzOuRw",authDomain:"laboratoriodopesquisador.firebaseapp.com",projectId:"laboratoriodopesquisador",storageBucket:"laboratoriodopesquisador.firebasestorage.app",messagingSenderId:"779464235643",appId:"1:779464235643:web:7a9c220660f07531f720de",measurementId:"G-QZ5RQ5RJQG"};
 const firebaseApp=initializeApp(firebaseConfig),db=getFirestore(firebaseApp),auth=getAuth(firebaseApp);
@@ -143,8 +183,22 @@ window.LabFB={
  // Módulo do Orientador: entra com a conta Google; quem decide se a conta tem acesso são as regras do Firestore.
  async entrarOrientador(){if(!auth.currentUser)await signInWithPopup(auth,new GoogleAuthProvider());try{await getDoc(doc(db,"acesso","orientador"));return true}catch(e){if(e&&e.code==="permission-denied"){await signOut(auth).catch(()=>{});return false}throw e}},
  async sairOrientador(){await signOut(auth).catch(()=>{})},
- async criarSessao(codigo){await setDoc(doc(db,"sessoes",codigo),{ativa:true,projeto:"instrumentos-coleta",criadaEm:serverTimestamp(),criadaEmMs:Date.now()});return codigo},
- async encerrarSessao(codigo){try{await updateDoc(doc(db,"sessoes",codigo),{ativa:false,encerradaEmMs:Date.now()})}catch(e){}},
+ async criarSessao(){
+  for(let tentativa = 0; tentativa < 5; tentativa++){
+   const codigo = 'IC' + String(Math.floor(1000 + Math.random() * 9000));
+   const ref = doc(db, "sessoes", codigo);
+   const criada = await runTransaction(db, async tx => {
+    if((await tx.get(ref)).exists()) return false;
+    tx.set(ref, {ativa:true,projeto:"instrumentos-coleta",criadaEm:serverTimestamp(),criadaEmMs:Date.now()});
+    return true;
+   });
+   if(criada) return codigo;
+  }
+  throw new Error('Não foi possível reservar um código de sala.');
+ },
+ async encerrarSessao(codigo){
+  await updateDoc(doc(db,"sessoes",codigo),{ativa:false,encerradaEmMs:Date.now()});
+ },
  async sessaoAtiva(codigo){const snap=await getDoc(doc(db,"sessoes",codigo));if(!snap.exists())return false;const d=snap.data();return d.ativa===true&&d.projeto==="instrumentos-coleta"},
  async entrarAluno(codigo,alunoId,dados){await setDoc(doc(db,"sessoes",codigo,"alunos",alunoId),{...dados,entrouEmMs:Date.now(),atualizadoEmMs:Date.now()},{merge:true})},
  async atualizarAluno(codigo,alunoId,dados){await setDoc(doc(db,"sessoes",codigo,"alunos",alunoId),{...dados,atualizadoEmMs:Date.now()},{merge:true})},

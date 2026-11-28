@@ -1367,7 +1367,7 @@ async function validarSenhaOrientador(){
   if(document.getElementById('btnGoogleOrientador')) btn.disabled = false;
 }
 
-/* Sessão mock local (sem Firebase ainda) */
+/* Sessão de turma */
 if(typeof STATE.sessaoOrientador === 'undefined'){
   STATE.sessaoOrientador = null; // { codigo, criadaEm, link, alunos:[] }
 }
@@ -1387,37 +1387,31 @@ function linkSessaoAluno(codigo){
   return u.toString();
 }
 
-function criarSessaoLocal(){
-  const codigo = gerarCodigoSessao();
-  STATE.sessaoOrientador = {
-    codigo,
-    criadaEm: Date.now(),
-    link: linkSessaoAluno(codigo),
-    alunos: [],
-    fb: false
-  };
-  try{ sessionStorage.setItem('lab_sessao_orientador', JSON.stringify(STATE.sessaoOrientador)); }catch(e){}
-  render();
-  // Firebase em paralelo
-  const run = async () => {
-    if(!window.LabFB){
-      await new Promise(r => window.addEventListener("labfb-ready", r, { once:true }));
-    }
-    try{
-      await window.LabFB.criarSessao(codigo);
-      if(STATE.sessaoOrientador && STATE.sessaoOrientador.codigo === codigo){
-        STATE.sessaoOrientador.fb = true;
-        try{ sessionStorage.setItem('lab_sessao_orientador', JSON.stringify(STATE.sessaoOrientador)); }catch(e){}
-        iniciarListenerAlunos(codigo);
-        render();
-      }
-    }catch(e){
-      console.error(e);
-      const msg = (e && (e.message || e.code)) || String(e);
-      alert("Não foi possível criar a sessão no Firebase.\n\n" + msg + "\n\nConfira: Firestore criado? Regras em modo teste?");
-    }
-  };
-  run();
+let alterandoSessao = false;
+async function criarSessaoLocal(){
+  if(alterandoSessao) return;
+  const fb = window.LabFB;
+  if(!fb){ alert('O Firebase ainda está conectando. Tente novamente.'); return; }
+  alterandoSessao = true;
+  const anterior = STATE.sessaoOrientador;
+  try{
+    const codigo = await fb.criarSessao(anterior?.codigo);
+    STATE.sessaoOrientador = {
+      codigo,
+      criadaEm: Date.now(),
+      link: linkSessaoAluno(codigo),
+      alunos: [],
+      fb: true
+    };
+    try{ sessionStorage.setItem('lab_sessao_orientador', JSON.stringify(STATE.sessaoOrientador)); }catch(e){}
+    iniciarListenerAlunos(codigo);
+    render();
+  }catch(e){
+    console.error('criarSessao', e);
+    alert('Não foi possível criar a sessão. Confira a conexão e tente de novo.');
+  }finally{
+    alterandoSessao = false;
+  }
 }
 
 let _unsubAlunos = null;
@@ -1441,17 +1435,24 @@ function iniciarListenerAlunos(codigo){
   else window.addEventListener('labfb-ready', start, { once:true });
 }
 
-function encerrarSessaoLocal(){
-  const cod = STATE.sessaoOrientador && STATE.sessaoOrientador.codigo;
-  if(_unsubAlunos){ try{ _unsubAlunos(); }catch(e){} _unsubAlunos=null; }
-  _listenCodigo = null;
-  if(cod && window.LabFB){
-    window.LabFB.encerrarSessao(cod).catch(()=>{});
+async function encerrarSessaoLocal(){
+  const codigo = STATE.sessaoOrientador?.codigo;
+  if(!codigo || alterandoSessao) return;
+  alterandoSessao = true;
+  try{
+    await window.LabFB.encerrarSessao(codigo);
+    if(_unsubAlunos){ _unsubAlunos(); _unsubAlunos = null; }
+    _listenCodigo = null;
+    STATE.sessaoOrientador = null;
+    STATE.qrSessaoAberto = false;
+    try{ sessionStorage.removeItem('lab_sessao_orientador'); }catch(e){}
+    render();
+  }catch(e){
+    console.error('encerrarSessao', e);
+    alert('Não foi possível encerrar a sessão. Confira a conexão e tente de novo.');
+  }finally{
+    alterandoSessao = false;
   }
-  STATE.sessaoOrientador = null;
-  STATE.qrSessaoAberto = false;
-  try{ sessionStorage.removeItem('lab_sessao_orientador'); }catch(e){}
-  render();
 }
 
 function restaurarSessaoLocal(){
@@ -1481,6 +1482,14 @@ function copiarTextoSessao(txt){
 }
 
 
+function textoSeguro(valor){
+  return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
+}
+
+function percentualSeguro(valor){
+  return typeof valor === 'number' && Number.isFinite(valor) ? Math.max(0, Math.min(100, valor)) : 0;
+}
+
 function htmlGridAlunosOrientador(alunos){
   alunos = alunos || [];
   if(!alunos.length){
@@ -1489,12 +1498,12 @@ function htmlGridAlunosOrientador(alunos){
   return alunos.map(function(a, idx){
     var st = a.status||'entrou';
     if(st!=='concluiu' && st!=='andamento') st = 'entrou';
-    var nome = String(a.nome||'Aluno').replace(/</g,'').replace(/"/g,'');
-    var fase = String(a.faseNome||a.fase||'—').replace(/</g,'');
-    var av = a.avatar||'👤';
+    var nome = textoSeguro(a.nome||'Aluno');
+    var fase = textoSeguro(a.faseNome||a.fase||'—');
+    var av = textoSeguro(a.avatar||'👤');
     var scoreHtml = '';
     if(a.scores && a.scores.final != null){
-      scoreHtml = '<div class="sc">'+a.scores.final+'<span>%</span></div>';
+      scoreHtml = '<div class="sc">'+percentualSeguro(a.scores.final)+'<span>%</span></div>';
     } else {
       scoreHtml = '<div class="sc-empty">em andamento</div>';
     }
@@ -1577,16 +1586,16 @@ function abrirRelatorioAluno(idx){
      .pillar-detail, .verdict-text) — garante que a cor bata com o relatório individual. */
   var scoreBlockHtml, exportButtons = '';
   if(a.scores){
-    var v = veredicto(a.scores.final);
+    var v = veredicto(percentualSeguro(a.scores.final));
     scoreBlockHtml =
       '<div class="stamp-wrap"><div class="stamp '+v.key+'">'+
-        '<div class="score">'+a.scores.final+'<sub>%</sub></div>'+
+        '<div class="score">'+percentualSeguro(a.scores.final)+'<sub>%</sub></div>'+
         '<div class="verdict-tag">'+v.label+'</div>'+
       '</div></div>'+
       '<div class="pillar-detail">'+
-        pillarRow('Coerência Epistemológica', a.scores.coerencia, 30)+
-        pillarRow('Controle de Viés', a.scores.vies, 40)+
-        pillarRow('Generalização e Escopo', a.scores.generalizacao, 30)+
+        pillarRow('Coerência Epistemológica', percentualSeguro(a.scores.coerencia), 30)+
+        pillarRow('Controle de Viés', percentualSeguro(a.scores.vies), 40)+
+        pillarRow('Generalização e Escopo', percentualSeguro(a.scores.generalizacao), 30)+
       '</div>'+
       '<div class="verdict-text">'+v.texto+'</div>';
     var nomeSlug = String(a.nome||'aluno').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'aluno';
@@ -1596,7 +1605,7 @@ function abrirRelatorioAluno(idx){
         '<button class="btn btn-secondary" onclick="exportarPDF(\'modalExportArea\')">Exportar PDF</button>'+
       '</div>';
   } else {
-    scoreBlockHtml = '<p class="muted" style="text-align:center;">Relatório completo ainda não enviado. Fase: '+(a.faseNome||a.fase||'—')+'</p>';
+    scoreBlockHtml = '<p class="muted" style="text-align:center;">Relatório completo ainda não enviado. Fase: '+textoSeguro(a.faseNome||a.fase||'—')+'</p>';
   }
 
   var metodo = a.relatorioTexto ?
@@ -1604,9 +1613,9 @@ function abrirRelatorioAluno(idx){
 
   // Checklist de publicabilidade: mesmos 5 itens calculados e enviados pelo aluno
   // (enviarRelatorioAlunoFB). Registros antigos sem esse campo simplesmente omitem a seção.
-  var checklist = (a.checklist && a.checklist.length) ?
+  var checklist = (Array.isArray(a.checklist) && a.checklist.length) ?
     '<span class="eyebrow">Checklist de publicabilidade</span><ul class="checklist">'+
-      a.checklist.map(function(i){return '<li><span class="chk-icon '+(i.ok?'chk-yes':'chk-no')+'">'+(i.ok?'✓':'!')+'</span>'+i.label+'</li>';}).join('')+
+      a.checklist.filter(Boolean).map(function(i){return '<li><span class="chk-icon '+(i.ok?'chk-yes':'chk-no')+'">'+(i.ok?'✓':'!')+'</span>'+textoSeguro(i.label)+'</li>';}).join('')+
     '</ul>' : '';
 
   var decisoes = (esc && Object.keys(esc).length) ?
@@ -1640,7 +1649,7 @@ function abrirRelatorioAluno(idx){
     '<div id="printArea"><div id="modalExportArea">'+
       '<span class="eyebrow" style="line-height:1.35;">Relatório de Delineamento Metodológico revisado pelo Orientador</span>'+
       '<div class="phase-title" style="margin-bottom:2px;margin-top:6px;">'+(DATA.config.titulo_parecer||'')+'</div>'+
-      '<p class="muted">'+(a.nome||'Aluno').replace(/</g,'')+' · '+(a.faseNome||'')+'</p>'+
+      '<p class="muted">'+textoSeguro(a.nome||'Aluno')+' · '+textoSeguro(a.faseNome||'')+'</p>'+
       (a.cenario ? '<p class="muted" style="margin-top:-4px;">'+String(a.cenario.id||'').replace(/</g,'')+' · '+String(a.cenario.titulo||'').replace(/</g,'')+(a.cenario.subarea?' ('+String(a.cenario.subarea).replace(/</g,'')+')':'')+'</p>' : '')+
       scoreBlockHtml + metodo + checklist + decisoes + verificacao + reflexao + footer+
     '</div></div>';
@@ -1660,7 +1669,7 @@ function abrirRelatorioAluno(idx){
   wrap.id = 'modalRelAluno';
   wrap.className = 'modal-rel-backdrop';
   wrap.onclick = function(e){ if(e.target===wrap) wrap.remove(); };
-  wrap.innerHTML = '<div class="modal-rel" role="dialog"><div class="modal-rel-head no-print"><div class="av">'+(a.avatar||'👤')+'</div><div class="info"><div class="nm">'+(a.nome||'Aluno').replace(/</g,'')+'</div><div class="sub">'+(a.faseNome||'')+(a.status==='concluiu'?' · concluído':'')+'</div></div><button type="button" onclick="fecharModalRelAluno()">Fechar</button></div><div class="modal-rel-body">'+exportButtons+exportBlock+accordions+'</div></div>';
+  wrap.innerHTML = '<div class="modal-rel" role="dialog"><div class="modal-rel-head no-print"><div class="av">'+textoSeguro(a.avatar||'👤')+'</div><div class="info"><div class="nm">'+textoSeguro(a.nome||'Aluno')+'</div><div class="sub">'+textoSeguro(a.faseNome||'')+(a.status==='concluiu'?' · concluído':'')+'</div></div><button type="button" onclick="fecharModalRelAluno()">Fechar</button></div><div class="modal-rel-body">'+exportButtons+exportBlock+accordions+'</div></div>';
   document.body.appendChild(wrap);
 }
 
@@ -1694,7 +1703,7 @@ function screenOrientador(){
       ${avisoLinkLocalHtml()}
       <div class="card">
         <span class="eyebrow">Sessão ao vivo</span>
-        <p style="font-size:13.5px;margin:0 0 8px;">Crie uma sessão para a turma. Os alunos entram pelo QR Code ou pelo código. Os dados ficam só nesta sessão (mock local por enquanto).</p>
+        <p style="font-size:13.5px;margin:0 0 8px;">Crie uma sessão para a turma. Os alunos entram pelo QR Code ou pelo código. Acompanhe o progresso da turma em tempo real.</p>
       </div>
       <button class="btn btn-gold btn-block" style="margin-top:14px;" onclick="criarSessaoLocal()">Criar sessão</button>
       <button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="goto('inicio')">← Voltar ao início</button>
@@ -1745,7 +1754,7 @@ function screenOrientador(){
           <button class="btn btn-secondary" type="button" onclick="copiarTextoSessao('${s.link.replace(/'/g,"\\'")}')">Copiar link</button>
           <button class="btn btn-secondary" type="button" onclick="window.open('${s.link.replace(/'/g,"\\'")}','_blank')">Testar link</button>
           <button class="btn btn-primary" type="button" onclick="criarSessaoLocal()">Novo código</button>
-          <button class="btn btn-secondary" type="button" onclick="encerrarSessaoLocal();fecharQrSessao()">Encerrar sessão</button>
+          <button class="btn btn-secondary" type="button" onclick="encerrarSessaoLocal()">Encerrar sessão</button>
           <button class="btn btn-ghost" type="button" onclick="fecharQrSessao()">Fechar</button>
         </div>
       </div>
@@ -2570,7 +2579,7 @@ function bootstrapSalaFromQuery(){
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import {
-  getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
+  getFirestore, doc, setDoc, getDoc, updateDoc, runTransaction,
   collection, onSnapshot, serverTimestamp, getDocs
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import {
@@ -2606,21 +2615,31 @@ window.LabFB = {
     }
   },
   async sairOrientador(){ await signOut(auth).catch(()=>{}); },
-  async criarSessao(codigo){
-    const ref = doc(db, "sessoes", codigo);
-    await setDoc(ref, {
-      ativa: true,
-      projeto: PROJETO,
-      criadaEm: serverTimestamp(),
-      criadaEmMs: Date.now()
-    });
-    return codigo;
+  async criarSessao(codigoAnterior){
+    const anterior = codigoAnterior ? doc(db, "sessoes", codigoAnterior) : null;
+    for(let tentativa = 0; tentativa < 5; tentativa++){
+      const codigo = gerarCodigoSessao();
+      const ref = doc(db, "sessoes", codigo);
+      const criada = await runTransaction(db, async tx => {
+        if((await tx.get(ref)).exists()) return false;
+        const sessaoAnterior = anterior ? await tx.get(anterior) : null;
+        if(sessaoAnterior?.exists() && sessaoAnterior.data().ativa){
+          tx.update(anterior, { ativa: false, encerradaEmMs: Date.now() });
+        }
+        tx.set(ref, {
+          ativa: true,
+          projeto: PROJETO,
+          criadaEm: serverTimestamp(),
+          criadaEmMs: Date.now()
+        });
+        return true;
+      });
+      if(criada) return codigo;
+    }
+    throw new Error('Não foi possível reservar um código de sala.');
   },
   async encerrarSessao(codigo){
-    if(!codigo) return;
-    const ref = doc(db, "sessoes", codigo);
-    try { await updateDoc(ref, { ativa: false, encerradaEmMs: Date.now() }); } catch(e){}
-    // opcional: não apagamos alunos no MVP; sessão fica inativa
+    await updateDoc(doc(db, "sessoes", codigo), { ativa: false, encerradaEmMs: Date.now() });
   },
   async sessaoAtiva(codigo){
     const ref = doc(db, "sessoes", codigo);
