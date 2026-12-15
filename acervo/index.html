@@ -77,9 +77,11 @@ async function descompactar(b64) {
 }
 /* Online só valem os endereços publicados: os botões "Local" (arquivos do backup no PC) ficam escondidos. */
 const EXTRA = `<style>a[href]:not([href^="http"]):not([href^="#"]):not([href^="mailto:"]):not([href^="tel:"]){display:none!important}
-#acervoSair{position:fixed;right:12px;bottom:12px;z-index:99999;appearance:none;border:1px solid rgba(160,190,255,.25);background:rgba(8,12,20,.82);color:#c7d3e6;font:600 13px system-ui,sans-serif;padding:0 14px;min-height:44px;border-radius:12px;cursor:pointer;backdrop-filter:blur(6px)}
-#acervoSair:focus-visible{outline:3px solid #a58cff;outline-offset:2px}</style>
-<button id="acervoSair" type="button" onclick="window.__acervoSair&&window.__acervoSair()">Sair</button>`;
+#acervoAtalhos{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:99999;display:flex;align-items:center;gap:8px}
+#acervoSair,#acervoPrisma{appearance:none;border:1px solid rgba(160,190,255,.25);background:rgba(8,12,20,.82);color:#c7d3e6;font:600 13px system-ui,sans-serif;padding:0 14px;min-height:44px;border-radius:12px;cursor:pointer;backdrop-filter:blur(6px);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+#acervoPrisma{background:linear-gradient(145deg,#23454c,#142a35);border-color:#80b9b2;color:#e9f8f2;box-shadow:0 3px 0 #091923}
+#acervoSair:focus-visible,#acervoPrisma:focus-visible{outline:3px solid #a58cff;outline-offset:2px}</style>
+<nav id="acervoAtalhos" aria-label="Acessos do Acervo"><a id="acervoPrisma" href="https://atividades-extras.drmarionascimento.com.br/prisma/" target="_blank" rel="noopener noreferrer" aria-label="Abrir PRISMA — Ciência, Arte e Tecnologia em nova aba" title="PRISMA — Ciência, Arte e Tecnologia">PRISMA</a><button id="acervoSair" type="button" onclick="window.__acervoSair&&window.__acervoSair()">Sair</button></nav>`;
 
 async function abrir(user) {
   $("entrar").disabled = true; $("trocar").hidden = true;
