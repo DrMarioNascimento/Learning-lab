@@ -1,10 +1,263 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>Acervo — O Cofre | Acesso restrito</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="O Cofre"><meta name="theme-color" content="#060b14">
+<title>Acervo — O Cofre | Acesso restrito</title>
 <style>
-:root{color-scheme:dark;--gold:#d2b68a;--ink:#eaf1f8;--muted:#a8b8c5;--teal:#23dbc1}*{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#060b14;color:var(--ink)}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#1d3445,#060b14 72%);padding:20px}.door{width:min(100%,440px);padding:30px;border:1px solid #59717c;border-radius:18px;background:linear-gradient(150deg,#192d3b,#101b27);box-shadow:inset 0 1px #ffffff22,0 8px #03070c,0 28px 60px #0008;text-align:center}.eyebrow{font:11px monospace;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}.emblem{width:94px;height:94px;margin:12px auto 16px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#16242d 26%,#bca177 27%,#d8bd91 32%,#132430 33%,#132430 45%,#bda37c 46%,#a28b67 49%,#182a35 50%,#182a35 63%,#c1ab83 64%,#79664b 70%);box-shadow:0 8px 12px #0009,inset 0 0 0 1px #e2c89d}.emblem:after{content:'';height:34px;width:5px;border-radius:2px;background:linear-gradient(90deg,#62717c,#e0e6e6,#52626b);transform:translateY(-10px) rotate(32deg);transform-origin:bottom;box-shadow:0 2px 4px #000}h1{font-size:27px;line-height:1.2;letter-spacing:.12em;margin:0}p{color:var(--muted)}button{font:inherit;cursor:pointer;min-height:46px;font-weight:700;padding:10px 18px;border-radius:10px;background:linear-gradient(#2e4f58,#152e38);border:1px solid #72999f;color:#e0f8f9;box-shadow:0 3px 0 #071219}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.mainbtn{width:100%;background:linear-gradient(#93f5e2,#39c9b1);border-color:#a5f8eb;color:#07322b;box-shadow:0 4px 0 #116b60}.secondary{margin-top:12px;background:transparent;color:var(--muted);box-shadow:none}.status{min-height:30px;margin:16px 0 4px;color:#d8e7ed;overflow-wrap:anywhere}.error{color:#ffbaad}.small{font-size:12px;color:#9eafba}#viewer{display:none;width:100%;height:100dvh;min-height:0;grid-template-rows:36px minmax(0,1fr)}#bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0c1722;padding:3px 12px;border-bottom:1px solid #354e60;font-size:11px;color:var(--muted)}#bar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bar .bar-actions{display:flex;align-items:center;gap:6px;flex:none}#bar button,#bar .prisma-link{min-height:28px;padding:3px 12px;font-size:12px;white-space:nowrap}#bar .prisma-link{display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:10px;background:linear-gradient(#2e4f58,#152e38);border:1px solid #72999f;color:#f3e1bc;box-shadow:0 3px 0 #071219;text-decoration:none}#bar .prisma-link:focus-visible{outline:3px solid var(--teal);outline-offset:3px}@media(max-width:640px){#viewer{grid-template-rows:50px minmax(0,1fr)}#bar{padding:3px 8px}#bar button,#bar .prisma-link{min-height:44px;padding:3px 9px}}iframe{border:0;width:100%;height:100%;background:#060b14}body.open{padding:0;display:block;overflow:hidden}body.open #door{display:none}body.open #viewer{display:grid}[hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#d2b68a;--ink:#eaf1f8;--muted:#a8b8c5;--teal:#23dbc1}*{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#060b14;color:var(--ink)}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#1d3445,#060b14 72%);padding:20px}.door{width:min(100%,440px);padding:30px;border:1px solid #59717c;border-radius:18px;background:linear-gradient(150deg,#192d3b,#101b27);box-shadow:inset 0 1px #ffffff22,0 8px #03070c,0 28px 60px #0008;text-align:center}.eyebrow{font:11px monospace;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}.emblem{width:94px;height:94px;margin:12px auto 16px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#16242d 26%,#bca177 27%,#d8bd91 32%,#132430 33%,#132430 45%,#bda37c 46%,#a28b67 49%,#182a35 50%,#182a35 63%,#c1ab83 64%,#79664b 70%);box-shadow:0 8px 12px #0009,inset 0 0 0 1px #e2c89d}.emblem:after{content:'';height:34px;width:5px;border-radius:2px;background:linear-gradient(90deg,#62717c,#e0e6e6,#52626b);transform:translateY(-10px) rotate(32deg);transform-origin:bottom;box-shadow:0 2px 4px #000}h1{font-size:27px;line-height:1.2;letter-spacing:.12em;margin:0}p{color:var(--muted)}button{font:inherit;cursor:pointer;min-height:46px;font-weight:700;padding:10px 18px;border-radius:10px;background:linear-gradient(#2e4f58,#152e38);border:1px solid #72999f;color:#e0f8f9;box-shadow:0 3px 0 #071219}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.mainbtn{width:100%;background:linear-gradient(#93f5e2,#39c9b1);border-color:#a5f8eb;color:#07322b;box-shadow:0 4px 0 #116b60}.secondary{margin-top:12px;background:transparent;color:var(--muted);box-shadow:none}.status{min-height:30px;margin:16px 0 4px;color:#d8e7ed;overflow-wrap:anywhere}.error{color:#ffbaad}.small{font-size:12px;color:#9eafba}
+/* O conteúdo central e o visor usam a mesma faixa segura em ambas as orientações. */
+:root {
+  --edge: max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --rail-width:78px;
+  --top: env(safe-area-inset-top,0px);
+  --bottom: env(safe-area-inset-bottom,0px);
+  -webkit-text-size-adjust:100%;
+}
+html { height:100%; }
+body {
+  height:auto; min-height:100%; min-height:100dvh;
+  padding:calc(var(--top) + 16px) calc(var(--edge) + 16px) calc(var(--bottom) + 16px);
+  grid-template-columns:minmax(0,1fr);
+}
+.door { min-width:0; padding:clamp(16px,5vw,30px); text-wrap:pretty; }
+.door .eyebrow { text-wrap:balance; }
+.door .status:empty { display:none; }
+.door .small { margin-bottom:0; }
+@media (max-height:665px) {
+  .door { padding:16px; font-size:14px; line-height:1.35; }
+  .door p { margin:9px 0; }
+  .door .emblem { width:68px; height:68px; margin:9px auto; }
+  .door .emblem::after { height:23px; transform:translateY(-7px) rotate(32deg); }
+  .door .eyebrow { font-size:10px; }
+  .door h1 { font-size:23px; }
+}
+@media (orientation:landscape) and (min-width:540px) and (max-height:600px) {
+  body:not(.open) { padding:calc(var(--top) + 10px) calc(var(--edge) + 12px) calc(var(--bottom) + 10px); }
+  .door { width:min(100%,730px); display:grid; grid-template-columns:4fr 5fr; align-items:center; gap:16px; padding:12px 18px; }
+  .identity { padding-right:16px; border-right:1px solid #ac8c575e; }
+  .door p { margin:7px 0; }
+  .door .status { min-height:0; }
+  .door .secondary { margin-top:0; }
+}
+body.open { margin:0; min-height:0; height:100%; height:100dvh; padding:0; display:block; overflow:hidden; }
+body.open #door, #viewer { display:none; }
+body.open #viewer { display:grid; }
+#viewer {
+  box-sizing:border-box; width:100%; height:100%; min-height:0; min-width:0;
+  padding:var(--top) var(--edge) var(--bottom);
+  grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+  background:#060b14;
+}
+#frame { display:block; border:0; width:100%; height:100%; min-width:0; min-height:0; background:#060b14; }
+#bar {
+  min-width:0; display:flex; align-items:center; gap:6px; padding:4px clamp(6px,1.2vw,16px) 6px;
+  background:linear-gradient(180deg,#112231,#0a1521); border-bottom:1px solid #354e60;
+}
+#bar .brand { min-width:0; margin-right:auto; color:var(--gold); font:700 13px Georgia,serif; letter-spacing:.1em; white-space:nowrap; }
+#bar .brand small { color:var(--muted); font:500 11px system-ui,sans-serif; letter-spacing:.04em; }
+#bar .bar-actions, #sections { display:flex; align-items:center; gap:6px; }
+#bar button, #bar .prisma-link {
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px; min-height:36px; padding:4px 12px; white-space:nowrap; border-radius:9px;
+  touch-action:manipulation;
+}
+#bar .prisma-link {
+  font-weight:700; background:linear-gradient(#2e4f58,#152e38); border:1px solid #72999f;
+  color:#f3e1bc; box-shadow:0 3px 0 #071219; text-decoration:none;
+}
+#bar .prisma-link:focus-visible { outline:3px solid var(--teal); outline-offset:2px; }
+#bar #expand { padding:0; width:38px; flex:none; color:#f4e5c4; }
+#expand[aria-pressed=true], #sections button[aria-pressed=true] {
+  color:#95f8e7; border-color:#51c4b6; background:linear-gradient(#174846,#0d262c);
+  box-shadow:inset 0 2px 4px #03080d99,0 0 10px #23dbc121;
+}
+#sections { min-width:0; }
+#bar #sections button { padding-inline:clamp(6px,1.3vw,16px); }
+#viewer:not(.compact) #sections, #viewer.compact .brand, #viewer.expanded .bar-actions { display:none; }
+#viewer.compact #sections { margin-right:auto; }
+#viewer.expanded #bar { border:0; background:#060b14; }
+#viewer.expanded #sections { margin-inline:auto; padding-left:clamp(0px,100% - 265px,50px); }
+@media (pointer:coarse), (max-width:950px) {
+  #bar button, #bar .prisma-link { min-height:44px; padding-inline:10px; }
+  #bar #expand { width:44px; }
+}
+@media (max-width:650px) {
+  #bar .brand small, #bar .brand .prefix { display:none; }
+  #bar .brand { font-size:12px; }
+}
+@media (max-width:540px) { #viewer.compact .long {display:none;} }
+@media (max-width:360px) {
+  #bar .long { display:none; }
+  #bar, #bar .bar-actions, #sections {gap:4px;}
+  #bar #sections button {padding-inline:5px;}
+}
+[hidden] { display:none!important; }
+/* Na horizontal, as laterais livres do desenho acomodam os comandos. */
+#viewer.expanded.rails {
+  position:relative;
+  grid-template-rows:minmax(0,1fr);
+}
+#viewer.expanded.rails #frame { width:calc(100% - 2 * var(--rail-width)); justify-self:center; }
+#viewer.expanded.rails #bar {
+  position:absolute; inset:var(--top) var(--edge) var(--bottom);
+  padding:0 3px; pointer-events:none; background:none;
+}
+#viewer.expanded.rails #sections { flex-direction:column; margin:0 auto 0 0; padding:0; pointer-events:auto; }
+#viewer.expanded.rails #sections button { width:72px; padding:3px; font-size:12px; }
+#viewer.expanded.rails #expand { pointer-events:auto; align-self:flex-start; margin-top:5px; }
 </style></head><body>
-<main class="door" id="door"><p class="eyebrow">Acervo pessoal · acesso protegido</p><div class="emblem" aria-hidden="true"></div><h1>O COFRE</h1><p>Prof. Mário César Nascimento, PhD<br>Acervo independente · versão 1.0</p><p>Entre com a conta Google autorizada. O catálogo é obtido do Firestore somente após a autorização do servidor.</p><button class="mainbtn" type="button" id="entrar" disabled>Entrar com Google</button><p class="status" id="estado" role="status" aria-live="polite">Verificando autenticação…</p><button class="secondary" type="button" id="trocar" hidden>Usar outra conta / sair</button><p class="small">Esta página não contém o catálogo, senhas ou chaves administrativas.</p></main>
-<div id="viewer"><div id="bar"><span>ACERVO — O COFRE · SESSÃO AUTORIZADA</span><nav class="bar-actions" aria-label="Acessos do Acervo"><a class="prisma-link" href="https://atividades-extras.drmarionascimento.com.br/prisma/" target="_blank" rel="noopener noreferrer" aria-label="Abrir PRISMA — Ciência, Arte e Tecnologia em nova aba" title="PRISMA — Ciência, Arte e Tecnologia">PRISMA</a><button id="sair" type="button">Sair do Cofre</button></nav></div><iframe id="frame" title="Acervo O Cofre" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div>
+<main class="door" id="door"><div class="identity"><p class="eyebrow">Acervo pessoal · acesso protegido</p><div class="emblem" aria-hidden="true"></div><h1>O COFRE</h1><p>Prof. Mário César Nascimento, PhD<br>Acervo independente · versão 1.0</p></div><div class="login"><p>Entre com a conta Google autorizada. O catálogo é obtido do Firestore somente após a autorização do servidor.</p><button class="mainbtn" type="button" id="entrar" disabled>Entrar com Google</button><p class="status" id="estado" role="status" aria-live="polite">Verificando autenticação…</p><button class="secondary" type="button" id="trocar" hidden>Usar outra conta / sair</button><p class="small">Esta página não contém o catálogo, senhas ou chaves administrativas.</p></div></main>
+<div id="viewer">
+  <div id="bar">
+    <span class="brand"><span class="prefix">ACERVO — </span>O COFRE<small> · SESSÃO AUTORIZADA</small></span>
+    <nav id="sections" aria-label="Áreas do Cofre">
+      <button type="button" data-view="filtros">Filtros</button>
+      <button type="button" data-view="cofre">Cofre</button>
+      <button type="button" data-view="controles">Controles</button>
+    </nav>
+    <nav class="bar-actions" aria-label="Acessos do Acervo"><a class="prisma-link" href="https://atividades-extras.drmarionascimento.com.br/prisma/" target="_blank" rel="noopener noreferrer" aria-label="Abrir PRISMA — Ciência, Arte e Tecnologia em nova aba" title="PRISMA — Ciência, Arte e Tecnologia">PRISMA</a><button id="sair" type="button" aria-label="Sair do Cofre">Sair<span class="long">&nbsp;do Cofre</span></button></nav>
+    <button id="expand" type="button" aria-label="Tela cheia" title="Tela cheia" aria-pressed="false">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+    </button>
+  </div>
+  <iframe id="frame" title="Acervo O Cofre" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div>
+<!-- Regras do visor aplicadas somente ao documento já autenticado e verificado. -->
+<template id="cofre-layout">
+<style>
+html { -webkit-text-size-adjust:100%; }
+html,body,main,.toolbar,.workspace,.machine,.toolbar-secondary,.quick-filters,.inline-control,.panel,.panel>div {
+  min-width:0; max-width:100%;
+}
+body { overflow-wrap:break-word; }
+main { max-width:1750px; }
+.toolbar { grid-template-columns:minmax(0,1fr); }
+#fullscreen { display:none!important; }
+.toolbar-secondary { justify-content:center; }
+.inline-control select { min-width:0; max-width:100%; }
+.toolbar-secondary .inline-control #arch {max-width:100%;}
+.panel,.path,.path span,.readout>div,.panel button,.machine-foot { overflow-wrap:anywhere; }
+.readout>div { grid-template-columns:24px minmax(0,1fr) 15px; }
+.machine #stage { display:block; min-height:0; width:100%; margin:auto; }
+.machine-foot { justify-content:space-evenly; text-align:center; }
+@media (max-width:950px) {
+  .workspace {grid-template-columns:minmax(0,1fr);}
+  .toolbar-secondary .grow {display:none;}
+  .panel {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:600px) {
+  html:not([data-view]) main { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+  html:not([data-view]) .toolbar,html:not([data-view]) .workspace {display:contents;}
+  html:not([data-view]) .quick-filters {grid-row:1;}
+  html:not([data-view]) .machine {grid-row:2;}
+  html:not([data-view]) .toolbar-secondary {grid-row:3;}
+  .ac-brand { justify-content:center; }
+  .ac-brand-copy { flex:0 1 auto; }
+  .ac-brand .eyebrow { text-wrap:balance; }
+  .ac-brand h1 {font-size:clamp(16px,5.15vw,25px);}
+  .toolbar-secondary { display:grid; grid-template-columns:repeat(6,minmax(0,1fr));gap:7px; }
+
+  .toolbar-secondary button,.toolbar-secondary select { min-width:0; width:100%; min-height:42px; line-height:1.2; padding:4px; }
+  .toolbar-secondary .inline-control {grid-column:1/5;}
+  .toolbar-secondary #legends {grid-column:5/7;}
+  .toolbar-secondary #gear {grid-column:1/5;}
+  .toolbar-secondary #magnify {grid-column:5/7;}
+  .toolbar-secondary #example,.toolbar-secondary #reset {grid-column:span 3;}
+  .inline-control select { flex:1; }
+  .toolbar-secondary .inline-control #arch { max-width:none; }
+  .quick-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quick-filters select { min-width:0; padding-inline:6px; min-height:42px; }
+  .quick-filters button {min-height:42px;}
+  .machine-foot { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; font-size:10px; padding:7px 4px; }
+  .machine-foot #comb {grid-column:1/-1;}
+  .machine-foot #clockStatus {grid-column:1/-1;}
+  .panel {display:block; padding:12px;}
+  .panel button {min-height:40px;}
+  .pages button {padding-inline:6px;}
+  .toolbar .quick-filters select,.toolbar .quick-filters button,.toolbar-secondary button,.toolbar-secondary select {font-size:12px;}
+}
+@media (max-width:360px) {
+  .ac-brand .eyebrow {display:none;}
+  .toolbar-secondary button,.toolbar-secondary select {font-size:11px;}
+  .machine-foot {font-size:9px;}
+}
+/* Em tela cheia ou com pouca altura, cada área recebe o espaço do visor. */
+html[data-view] header,html[data-view] footer,html[data-view] .guide,
+html[data-view=cofre] .toolbar,html[data-view=cofre] .panel,html[data-view=filtros] .workspace,
+html[data-view=controles] .toolbar,html[data-view=controles] .machine { display:none; }
+html[data-view] main { padding:6px; }
+html[data-view] .workspace { grid-template-columns:minmax(0,1fr); }
+html[data-view=cofre], html[data-view=cofre] body,
+html[data-view=cofre] main, html[data-view=cofre] .workspace,html[data-view=cofre] .machine {
+  width:100%; height:100%; min-height:0; max-width:none; margin:0; padding:0;
+}
+html[data-view=cofre] .workspace { grid-template-rows:minmax(0,1fr); }
+html[data-view=cofre] .machine { display:grid; grid-template-rows:minmax(0,1fr) auto; border:none; border-radius:0; background:#0b1419; }
+html[data-view=cofre] #stage {width:100%; height:100%; max-height:none; min-height:0;}
+@media (orientation:portrait) {
+  html[data-view=cofre] .machine { align-content:center; grid-template-rows:auto auto; }
+  html[data-view=cofre] #stage { height:auto; }
+}
+html[data-view=cofre] .machine-foot { margin:0; }
+html[data-view=controles] .panel { max-width:880px; max-height:none; width:100%; margin:auto; overflow:visible; }
+html[data-view=filtros] .toolbar { max-width:1160px; margin:0 auto; width:100%; }
+html[data-view=filtros] .toolbar-secondary {justify-content:center;}
+html[data-view=filtros] .grow {display:none;}
+html[data-view=filtros] main, html[data-view=controles] main {display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh;align-items:center;padding:12px;}
+@media (min-width:601px) {
+  html[data-view=controles] .panel {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+}
+@media (max-height:510px) {
+  html[data-view=cofre] .machine-foot {display:none;}
+}
+/* Na vertical, mantenha o disco no centro e aproveite o espaço livre para os comandos do pino. */
+@media (max-aspect-ratio:3/4) and (min-height:510px), (max-aspect-ratio:4/5) and (min-height:700px) {
+  html[data-view=cofre] body {
+    display:grid; grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,1fr);
+    align-items:center; gap:8px;
+  }
+  html[data-view=cofre] main,html[data-view=cofre] .workspace,
+  html[data-view=cofre] .panel,html[data-view=cofre] .panel>div:first-child { display:contents; }
+  html[data-view=cofre] header { display:flex; grid-row:1; max-height:100%; overflow:auto; padding:8px 12px; }
+  html[data-view=cofre] header .ac-brand {justify-content:center;}
+  html[data-view=cofre] header small,html[data-view=cofre] .summary,html[data-view=cofre] .panel>div+div,
+  html[data-view=cofre] .panel>div:first-child>:not(#status,#pins,.rotate,#commit) {display:none;}
+  html[data-view=cofre] #status {grid-row:2; min-height:0; max-height:max(76px,12vh); overflow:auto; text-align:center; text-wrap:pretty; }
+  html[data-view=cofre] .machine { grid-row:3; height:auto; }
+  html[data-view=cofre] #pins {grid-row:4;}
+  html[data-view=cofre] .rotate {grid-row:5;}
+  html[data-view=cofre] #commit {grid-row:6; align-self:start; max-height:100%; }
+  html[data-view=cofre] :is(#status,#pins,.rotate,#commit) {width:min(94%,560px); margin:0 auto;}
+  html[data-view=cofre] .panel button {min-height:40px;}
+}
+@media (max-aspect-ratio:3/4) and (max-height:680px) {
+  html[data-view=cofre] header .eyebrow,html[data-view=cofre] .ac-emblem {display:none;}
+  html[data-view=cofre] .ac-brand-copy {border:0;padding:0;}
+  html[data-view=cofre] .machine-foot {display:none;}
+}
+@media (max-width:600px) and (min-height:735px) {
+  html[data-view=cofre] body {padding-top:36px;}
+}
+</style>
+<script>
+(() => {
+  const root=document.documentElement;
+  let savedY=0;
+  window.addEventListener('message', event=>{
+    if(event.source!==parent || event.data?.type!=='cofre:layout')return;
+    const view=event.data.view;
+    if(!['normal','filtros','cofre','controles'].includes(view))return;
+    if(view===(root.dataset.view||'normal'))return;
+    if(!root.dataset.view)savedY=window.scrollY;
+    if(view==='normal') delete root.dataset.view;
+    else root.dataset.view=view;
+    window.scrollTo(0,view==='normal'?savedY:0);
+  });
+  window.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !event.defaultPrevented)parent.postMessage('cofre:escape','*');
+  });
+})();
+</script>
+</template>
+
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js';
@@ -14,11 +267,86 @@ const cfg={apiKey:'AIzaSyAXjrSQUbsK9EMp5gxMyFHzQjIVDIzOuRw',authDomain:'laborato
 const auth=getAuth(initializeApp(cfg,'acervo-cofre'));const BASE=`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/acervo/`;
 const $=id=>document.getElementById(id);let epoch=0;
 const status=(txt,error=false)=>{$('estado').textContent=txt;$('estado').classList.toggle('error',error)};
-function clearViewer(){document.body.classList.remove('open');$('frame').removeAttribute('srcdoc');$('frame').src='about:blank';}
+// A tela cheia pertence à página principal. O documento isolado recebe só a vista selecionada.
+const viewer=$('viewer'), frame=$('frame'), expand=$('expand');
+const panes=[...$('sections').querySelectorAll('button')];
+const compactScreen=matchMedia('(orientation:landscape) and (max-height:540px)');
+const expandPath='M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5';
+const collapsePath='M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5';
+let expanded=false, pane='cofre';
+const nativeElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function layout(){
+  const style=getComputedStyle(viewer);
+  const height=viewer.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+  const width=viewer.clientWidth-2*parseFloat(style.paddingLeft);
+  const available=width-2*parseFloat(style.getPropertyValue('--rail-width'));
+  const compact=expanded || (compactScreen.matches && width>=500);
+  // O desenho original mede 1120 × 660. Desloque as abas para as laterais
+  // somente quando elas não reduzirem o tamanho útil do mecanismo.
+  viewer.classList.toggle('rails',expanded && height>=210 && width>=640 && available>=(height-44)*1120/660);
+  viewer.classList.toggle('expanded',expanded);
+  viewer.classList.toggle('compact',compact);
+  expand.setAttribute('aria-pressed',String(expanded));
+  expand.title=expanded?'Sair da tela cheia':'Tela cheia';
+  expand.setAttribute('aria-label',expand.title);
+  expand.querySelector('path').setAttribute('d',expanded?collapsePath:expandPath);
+  panes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===pane)));
+  // O sandbox cria uma origem opaca. Nunca enviar o catálogo nem dados da conta.
+  if(document.body.classList.contains('open')&&frame.hasAttribute('srcdoc'))
+    frame.contentWindow.postMessage({type:'cofre:layout',view:compact?pane:'normal'},'*');
+}
+function exitView(){
+  expanded=false;
+  layout();
+  if(nativeElement()===viewer){
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    try{Promise.resolve(exit?.call(document)).catch(layout)}catch{layout()}
+  }
+}
+expand.onclick=()=>{
+  if(expanded){exitView();return}
+  expanded=true;
+  pane='cofre';
+  layout();
+  const request=viewer.requestFullscreen||viewer.webkitRequestFullscreen;
+  if(request){
+    try{Promise.resolve(request.call(viewer)).catch(layout)}catch{layout()}
+  }
+};
+function syncNative(){
+  if(nativeElement()===viewer && !expanded){exitView();return}
+  if(!nativeElement())expanded=false;
+  layout();
+}
+for(const key of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(key,syncNative);
+function escapeView(){
+  if(expanded)exitView();
+  else if(pane!=='cofre'){pane='cofre';layout()}
+}
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)escapeView()});
+window.addEventListener('message',event=>{
+  if(event.source===frame.contentWindow && event.data==='cofre:escape')escapeView();
+});
+panes.forEach(b=>b.onclick=()=>{pane=b.dataset.view;layout()});
+frame.addEventListener('load',layout);
+window.addEventListener('resize',layout);
+window.addEventListener('pageshow',layout);
+function present(html){
+  // A verificação de integridade em unpack precede o ajuste visual.
+  const headEnd=html.search(/<\/head\s*>/i);
+  if(headEnd<0)throw Error('Cabeçalho do Cofre ausente.');
+  const adapted=html.slice(0,headEnd)+$('cofre-layout').innerHTML+html.slice(headEnd);
+  frame.removeAttribute('src');
+  frame.srcdoc=adapted;
+  document.body.classList.add('open');
+  layout();
+}
+
+function clearViewer(){document.body.classList.remove('open');pane='cofre';exitView();$('frame').removeAttribute('srcdoc');$('frame').src='about:blank';}
 const isPart=id=>/^cofre-v\d{13}-[a-f0-9]{12}_\d{3}$/.test(id);
 async function read(doc,token){if(doc!=='cofre-atual'&&!isPart(doc))throw Error('Namespace inválido.');const r=await fetch(BASE+doc,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error'});if(r.status===401||r.status===403){const e=Error('Conta não autorizada.');e.code='permission-denied';throw e}if(r.status===404)return null;if(!r.ok)throw Error('Leitura Firestore: '+r.status);return (await r.json()).fields||null;}
 async function unpack(meta,parts){let b64=parts.map(p=>p?.dados?.stringValue||'').join('');if(parts.some(p=>!p?.dados?.stringValue)||!b64)throw Error('Publicação incompleta.');let bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));if(!('DecompressionStream'in window))throw Error('Navegador sem suporte a gzip. Atualize-o.');let buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();if(buf.byteLength!==Number(meta.bytes.integerValue))throw Error('Tamanho da publicação inválido.');let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==meta.sha256.stringValue)throw Error('Integridade do catálogo não confirmada.');return new TextDecoder('utf-8',{fatal:true}).decode(buf)}
-async function open(user){let run=++epoch;clearViewer();$('entrar').disabled=true;$('trocar').hidden=false;status('Consultando autorização e edição publicada…');try{const token=await user.getIdToken(true);if(run!==epoch)return;const meta=await read('cofre-atual',token);if(run!==epoch)return;if(!meta){status('O Cofre ainda não foi publicado. Execute Publicar-Cofre.cmd no computador.',true);$('entrar').disabled=false;return}const v=meta.versao?.stringValue,n=Number(meta.partes?.integerValue),size=Number(meta.bytes?.integerValue);if(!/^cofre-v\d{13}-[a-f0-9]{12}$/.test(v)||!Number.isInteger(n)||n<1||n>100||!Number.isInteger(size)||size<1||size>100*1024*1024||meta.formato?.stringValue!=='gzip-base64'||!/^([a-f0-9]{64})$/.test(meta.sha256?.stringValue))throw Error('Metadados inválidos.');const parts=await Promise.all(Array.from({length:n},(_,i)=>read(v+'_'+String(i).padStart(3,'0'),token)));const html=await unpack(meta,parts);if(run!==epoch||auth.currentUser?.uid!==user.uid)return;$('frame').removeAttribute('src');$('frame').srcdoc=html;document.body.classList.add('open');status('');}catch(e){if(run!==epoch)return;clearViewer();if(e.code==='permission-denied'){status('Esta conta não tem acesso ao Cofre.',true);await signOut(auth).catch(()=>{});}else status('Não foi possível abrir o Cofre: '+e.message,true);$('entrar').disabled=false;$('trocar').hidden=false;}}
+async function open(user){let run=++epoch;clearViewer();$('entrar').disabled=true;$('trocar').hidden=false;status('Consultando autorização e edição publicada…');try{const token=await user.getIdToken(true);if(run!==epoch)return;const meta=await read('cofre-atual',token);if(run!==epoch)return;if(!meta){status('O Cofre ainda não foi publicado. Execute Publicar-Cofre.cmd no computador.',true);$('entrar').disabled=false;return}const v=meta.versao?.stringValue,n=Number(meta.partes?.integerValue),size=Number(meta.bytes?.integerValue);if(!/^cofre-v\d{13}-[a-f0-9]{12}$/.test(v)||!Number.isInteger(n)||n<1||n>100||!Number.isInteger(size)||size<1||size>100*1024*1024||meta.formato?.stringValue!=='gzip-base64'||!/^([a-f0-9]{64})$/.test(meta.sha256?.stringValue))throw Error('Metadados inválidos.');const parts=await Promise.all(Array.from({length:n},(_,i)=>read(v+'_'+String(i).padStart(3,'0'),token)));const html=await unpack(meta,parts);if(run!==epoch||auth.currentUser?.uid!==user.uid)return;present(html);status('');}catch(e){if(run!==epoch)return;clearViewer();if(e.code==='permission-denied'){status('Esta conta não tem acesso ao Cofre.',true);await signOut(auth).catch(()=>{});}else status('Não foi possível abrir o Cofre: '+e.message,true);$('entrar').disabled=false;$('trocar').hidden=false;}}
 async function leave(){++epoch;clearViewer();$('entrar').disabled=true;try{await signOut(auth);status('Sessão encerrada.')}catch{status('Conteúdo fechado. Não foi possível confirmar a saída; feche a aba.',true);}finally{$('entrar').disabled=false;$('trocar').hidden=true;}}
 $('sair').onclick=leave;$('trocar').onclick=leave;
 $('entrar').onclick=async()=>{if(auth.currentUser){open(auth.currentUser);return}$('entrar').disabled=true;try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){status(e.code==='auth/popup-blocked'?'Libere a janela de login do Google.':'Entrada não concluída. Tente de novo.',true);$('entrar').disabled=false;}};
