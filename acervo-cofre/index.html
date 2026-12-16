@@ -6,7 +6,6 @@
 /* O conteúdo central e o visor usam a mesma faixa segura em ambas as orientações. */
 :root {
   --edge: max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
-  --rail-width:78px;
   --top: env(safe-area-inset-top,0px);
   --bottom: env(safe-area-inset-bottom,0px);
   -webkit-text-size-adjust:100%;
@@ -71,10 +70,8 @@ body.open #viewer { display:grid; }
 }
 #sections { min-width:0; }
 #bar #sections button { padding-inline:clamp(6px,1.3vw,16px); }
-#viewer:not(.compact) #sections, #viewer.compact .brand, #viewer.expanded .bar-actions { display:none; }
+#viewer:not(.compact) #sections, #viewer.compact .brand { display:none; }
 #viewer.compact #sections { margin-right:auto; }
-#viewer.expanded #bar { border:0; background:#060b14; }
-#viewer.expanded #sections { margin-inline:auto; padding-left:clamp(0px,100% - 265px,50px); }
 @media (pointer:coarse), (max-width:950px) {
   #bar button, #bar .prisma-link { min-height:44px; padding-inline:10px; }
   #bar #expand { width:44px; }
@@ -90,19 +87,26 @@ body.open #viewer { display:grid; }
   #bar #sections button {padding-inline:5px;}
 }
 [hidden] { display:none!important; }
-/* Na horizontal, as laterais livres do desenho acomodam os comandos. */
-#viewer.expanded.rails {
-  position:relative;
-  grid-template-rows:minmax(0,1fr);
+/* A arte ocupa todo o visor. A saída só aparece por toque ou teclado. */
+#viewer.expanded {
+  position:relative; padding:0; overflow:hidden; grid-template-rows:minmax(0,1fr);
 }
-#viewer.expanded.rails #frame { width:calc(100% - 2 * var(--rail-width)); justify-self:center; }
-#viewer.expanded.rails #bar {
-  position:absolute; inset:var(--top) var(--edge) var(--bottom);
-  padding:0 3px; pointer-events:none; background:none;
+#viewer.expanded #frame {grid-area:1/1;}
+#viewer.expanded #bar {
+  position:absolute; top:calc(var(--top) + 8px); right:calc(var(--edge) + 8px);
+  z-index:2; background:none; border:0; padding:0; pointer-events:none;
 }
-#viewer.expanded.rails #sections { flex-direction:column; margin:0 auto 0 0; padding:0; pointer-events:auto; }
-#viewer.expanded.rails #sections button { width:72px; padding:3px; font-size:12px; }
-#viewer.expanded.rails #expand { pointer-events:auto; align-self:flex-start; margin-top:5px; }
+#viewer.expanded #bar > :not(#expand) {display:none;}
+#viewer.expanded #expand {
+  width:46px; height:46px; border-radius:50%; opacity:0; pointer-events:none;
+  box-shadow:0 3px 13px #0008,inset 0 1px 2px #f0fffc42;
+}
+#viewer.expanded.show-exit #expand, #viewer.expanded #expand:focus-visible {
+  opacity:1; pointer-events:auto;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #viewer.expanded #expand {transition:opacity .16s ease;}
+}
 </style></head><body>
 <main class="door" id="door"><div class="identity"><p class="eyebrow">Acervo pessoal · acesso protegido</p><div class="emblem" aria-hidden="true"></div><h1>O COFRE</h1><p>Prof. Mário César Nascimento, PhD<br>Acervo independente · versão 1.0</p></div><div class="login"><p>Entre com a conta Google autorizada. O catálogo é obtido do Firestore somente após a autorização do servidor.</p><button class="mainbtn" type="button" id="entrar" disabled>Entrar com Google</button><p class="status" id="estado" role="status" aria-live="polite">Verificando autenticação…</p><button class="secondary" type="button" id="trocar" hidden>Usar outra conta / sair</button><p class="small">Esta página não contém o catálogo, senhas ou chaves administrativas.</p></div></main>
 <div id="viewer">
@@ -207,48 +211,102 @@ html[data-view=filtros] main, html[data-view=controles] main {display:grid;grid-
 @media (max-height:510px) {
   html[data-view=cofre] .machine-foot {display:none;}
 }
-/* Na vertical, mantenha o disco no centro e aproveite o espaço livre para os comandos do pino. */
-@media (max-aspect-ratio:3/4) and (min-height:510px), (max-aspect-ratio:4/5) and (min-height:700px) {
-  html[data-view=cofre] body {
-    display:grid; grid-template-columns:minmax(0,1fr);
-    grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,1fr);
-    align-items:center; gap:8px;
+/* Só o mecanismo e a matriz. A escala é uniforme nos dois eixos. */
+html[data-view=arte] :is(.toolbar,.panel,.machine-foot),
+html[data-view=arte] #stage > :is(text,rect,g:has(> .screw[r="4"])) {display:none;}
+html[data-view=arte],html[data-view=arte] :is(body,main,.workspace,.machine,#stage) {
+  display:block; width:100%; height:100%; min-height:0; max-height:none; max-width:none;
+  margin:0; padding:0; border:0; border-radius:0; overflow:hidden; box-shadow:none; background:#050a13;
+}
+html[data-view=arte] .machine::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse closest-side,#040b1300 65%,#040b1314 100%,#02050c91 148%);
+}
+@media (orientation:portrait) {
+  /* Mova os dois blocos para cima e para baixo. O mostrador continua na posição de leitura. */
+  html[data-view=arte] #stage {
+    position:absolute; left:50%; top:50%; width:100vh; height:100vw;
+    transform:translate(-50%,-50%) rotate(90deg);
   }
-  html[data-view=cofre] main,html[data-view=cofre] .workspace,
-  html[data-view=cofre] .panel,html[data-view=cofre] .panel>div:first-child { display:contents; }
-  html[data-view=cofre] header { display:flex; grid-row:1; max-height:100%; overflow:auto; padding:8px 12px; }
-  html[data-view=cofre] header .ac-brand {justify-content:center;}
-  html[data-view=cofre] header small,html[data-view=cofre] .summary,html[data-view=cofre] .panel>div+div,
-  html[data-view=cofre] .panel>div:first-child>:not(#status,#pins,.rotate,#commit) {display:none;}
-  html[data-view=cofre] #status {grid-row:2; min-height:0; max-height:max(76px,12vh); overflow:auto; text-align:center; text-wrap:pretty; }
-  html[data-view=cofre] .machine { grid-row:3; height:auto; }
-  html[data-view=cofre] #pins {grid-row:4;}
-  html[data-view=cofre] .rotate {grid-row:5;}
-  html[data-view=cofre] #commit {grid-row:6; align-self:start; max-height:100%; }
-  html[data-view=cofre] :is(#status,#pins,.rotate,#commit) {width:min(94%,560px); margin:0 auto;}
-  html[data-view=cofre] .panel button {min-height:40px;}
+  html[data-view=arte] #cofre-dial {transform-origin:560px 330px; transform:rotate(-90deg);}
+  html[data-view=arte] #lens > g[clip-path] {transform-origin:0 0; transform:rotate(-90deg);}
+  html[data-view=arte] .cell.active {transform-box:fill-box; transform-origin:center; transform:rotate(-90deg);}
 }
-@media (max-aspect-ratio:3/4) and (max-height:680px) {
-  html[data-view=cofre] header .eyebrow,html[data-view=cofre] .ac-emblem {display:none;}
-  html[data-view=cofre] .ac-brand-copy {border:0;padding:0;}
-  html[data-view=cofre] .machine-foot {display:none;}
-}
-@media (max-width:600px) and (min-height:735px) {
-  html[data-view=cofre] body {padding-top:36px;}
-}
+
 </style>
 <script>
 (() => {
   const root=document.documentElement;
+  const stage=()=>document.getElementById('stage');
+  const isArt=()=>root.dataset.view==='arte';
+  let originalBox, tap;
+  // Agrupe os elementos existentes, mantendo eventos, ângulos e estado dos seletores.
+  function compose(){
+    const svg=stage();
+    if(!isArt()||!svg||svg.querySelector('#cofre-dial'))return;
+    const first=svg.querySelector(':scope > circle[r="291"]'), end=svg.querySelector('#lensArm');
+    if(!first||end?.parentNode!==svg)return;
+    const group=document.createElementNS(svg.namespaceURI,'g');
+    group.id='cofre-dial';
+    first.before(group);
+    while(group.nextSibling && group.nextSibling!==end)group.append(group.nextSibling);
+    // Prolongue a textura original até as bordas, sem ampliar o disco nem duplicar botões.
+    const tile=svg.querySelector('#passiveMatrix .matrix-passive');
+    if(!tile)return;
+    const background=document.createElementNS(svg.namespaceURI,'g');
+    background.id='cofre-fundo';
+    background.setAttribute('pointer-events','none');
+    background.setAttribute('aria-hidden','true');
+    background.innerHTML='<defs><pattern id="cofre-tile" patternUnits="userSpaceOnUse" x="15" y="34" width="47" height="47"></pattern></defs><path fill="url(#cofre-tile)" fill-rule="evenodd" d="M-2000 -2000H3120V2660H-2000Z M15 34h1081v611H15Z"/>';
+    const copy=tile.cloneNode(true);
+    copy.setAttribute('transform','translate(-15 -34)');
+    background.querySelector('pattern').append(copy);
+    svg.prepend(background);
+  }
+  const redraw=new MutationObserver(compose);
+  function setArt(on){
+    const svg=stage();
+    if(!svg)return;
+    tap=null;
+    if(on){
+      originalBox=svg.getAttribute('viewBox');
+      svg.setAttribute('viewBox','0 10 1120 640');
+      compose();
+      redraw.observe(svg,{childList:true});
+    }else if(originalBox){
+      redraw.disconnect();
+      svg.setAttribute('viewBox',originalBox);
+      originalBox=null;
+      svg.querySelector('#cofre-fundo')?.remove();
+      const group=svg.querySelector('#cofre-dial');
+      if(group)group.replaceWith(...group.childNodes);
+    }
+  }
+  document.addEventListener('pointerdown',e=>{
+    tap=null;
+    if(!isArt())return;
+    parent.postMessage('cofre:hide','*');
+    if(!e.isPrimary || e.button!==0 || e.target.closest('[data-pin],[data-arm],[data-ring],[data-lens-grip],.cell.active'))return;
+    tap={id:e.pointerId,x:e.clientX,y:e.clientY};
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(tap && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;
+  },true);
+  document.addEventListener('pointercancel',()=>{tap=null},true);
+  document.addEventListener('pointerup',e=>{
+    if(isArt() && tap?.id===e.pointerId)parent.postMessage('cofre:reveal','*');
+    tap=null;
+  },true);
   let savedY=0;
   window.addEventListener('message', event=>{
     if(event.source!==parent || event.data?.type!=='cofre:layout')return;
     const view=event.data.view;
-    if(!['normal','filtros','cofre','controles'].includes(view))return;
+    if(!['normal','filtros','cofre','controles','arte'].includes(view))return;
     if(view===(root.dataset.view||'normal'))return;
     if(!root.dataset.view)savedY=window.scrollY;
     if(view==='normal') delete root.dataset.view;
     else root.dataset.view=view;
+    setArt(view==='arte');
     window.scrollTo(0,view==='normal'?savedY:0);
   });
   window.addEventListener('keydown',event=>{
@@ -275,16 +333,16 @@ const expandPath='M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5';
 const collapsePath='M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5';
 let expanded=false, pane='cofre';
 const nativeElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+let exitTimer;
+function hideExit(){
+  clearTimeout(exitTimer);
+  viewer.classList.remove('show-exit');
+}
 function layout(){
-  const style=getComputedStyle(viewer);
-  const height=viewer.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
-  const width=viewer.clientWidth-2*parseFloat(style.paddingLeft);
-  const available=width-2*parseFloat(style.getPropertyValue('--rail-width'));
-  const compact=expanded || (compactScreen.matches && width>=500);
-  // O desenho original mede 1120 × 660. Desloque as abas para as laterais
-  // somente quando elas não reduzirem o tamanho útil do mecanismo.
-  viewer.classList.toggle('rails',expanded && height>=210 && width>=640 && available>=(height-44)*1120/660);
   viewer.classList.toggle('expanded',expanded);
+  if(!expanded)hideExit();
+  const width=viewer.clientWidth-2*parseFloat(getComputedStyle(viewer).paddingLeft);
+  const compact=!expanded && compactScreen.matches && width>=500;
   viewer.classList.toggle('compact',compact);
   expand.setAttribute('aria-pressed',String(expanded));
   expand.title=expanded?'Sair da tela cheia':'Tela cheia';
@@ -293,7 +351,7 @@ function layout(){
   panes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===pane)));
   // O sandbox cria uma origem opaca. Nunca enviar o catálogo nem dados da conta.
   if(document.body.classList.contains('open')&&frame.hasAttribute('srcdoc'))
-    frame.contentWindow.postMessage({type:'cofre:layout',view:compact?pane:'normal'},'*');
+    frame.contentWindow.postMessage({type:'cofre:layout',view:expanded?'arte':compact?pane:'normal'},'*');
 }
 function exitView(){
   expanded=false;
@@ -306,7 +364,7 @@ function exitView(){
 expand.onclick=()=>{
   if(expanded){exitView();return}
   expanded=true;
-  pane='cofre';
+  expand.blur();
   layout();
   const request=viewer.requestFullscreen||viewer.webkitRequestFullscreen;
   if(request){
@@ -325,7 +383,15 @@ function escapeView(){
 }
 window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)escapeView()});
 window.addEventListener('message',event=>{
-  if(event.source===frame.contentWindow && event.data==='cofre:escape')escapeView();
+  if(event.source!==frame.contentWindow)return;
+  if(event.data==='cofre:escape')escapeView();
+  if(!expanded)return;
+  if(event.data==='cofre:hide')hideExit();
+  if(event.data==='cofre:reveal'){
+    hideExit();
+    viewer.classList.add('show-exit');
+    exitTimer=setTimeout(hideExit,3000);
+  }
 });
 panes.forEach(b=>b.onclick=()=>{pane=b.dataset.view;layout()});
 frame.addEventListener('load',layout);
