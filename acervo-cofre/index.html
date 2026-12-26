@@ -152,9 +152,10 @@ main { max-width:1750px; }
 @media (max-width:600px) {
   html:not([data-view]) main { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
   html:not([data-view]) .toolbar,html:not([data-view]) .workspace {display:contents;}
-  html:not([data-view]) .quick-filters {grid-row:1;}
-  html:not([data-view]) .machine {grid-row:2;}
+  html:not([data-view]) .machine {grid-row:1;}
+  html:not([data-view]) .quick-filters {grid-row:2;}
   html:not([data-view]) .toolbar-secondary {grid-row:3;}
+  html:not([data-view])[data-vault=locked] .toolbar-secondary {grid-row:2;}
   .ac-brand { justify-content:center; }
   .ac-brand-copy { flex:0 1 auto; }
   .ac-brand .eyebrow { text-wrap:balance; }
@@ -289,7 +290,7 @@ html[data-view=arte] .machine::after {
     tap=null;
     if(!isArt())return;
     parent.postMessage('cofre:hide','*');
-    if(!e.isPrimary || e.button!==0 || e.target.closest('[data-pin],[data-arm],[data-ring],[data-lens-grip],.cell.active'))return;
+    if(!e.isPrimary || e.button!==0 || e.target.closest('[data-degree],#vault-close,[data-pin],[data-arm],[data-ring],[data-lens-grip],.cell.active'))return;
     tap={id:e.pointerId,x:e.clientX,y:e.clientY};
   },true);
   document.addEventListener('pointermove',e=>{
@@ -320,6 +321,7 @@ html[data-view=arte] .machine::after {
 </template>
 
 <script type="module">
+import {configurarCofre} from './mecanismo.js?v=1';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js';
 // Public Web SDK configuration, exactly the project used by Acervo Universo.
@@ -402,6 +404,7 @@ window.addEventListener('resize',layout);
 window.addEventListener('pageshow',layout);
 function present(html){
   // A verificação de integridade em unpack precede o ajuste visual.
+  html=configurarCofre(html);
   const headEnd=html.search(/<\/head\s*>/i);
   if(headEnd<0)throw Error('Cabeçalho do Cofre ausente.');
   const adapted=html.slice(0,headEnd)+$('cofre-layout').innerHTML+html.slice(headEnd);
