@@ -2577,6 +2577,8 @@ function bootstrapSalaFromQuery(){
 </script>
 
 <script type="module">
+import { acompanhar, limparSalas, caminhos } from '../inatividade.mjs';
+import * as fs from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import {
   getFirestore, doc, setDoc, getDoc, updateDoc, runTransaction,
@@ -2601,13 +2603,15 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 const PROJETO = "delineamentos";
 
+const { colecao, localizar } = caminhos(fs, db, 'delineamentos');
 window.LabFB = {
   db,
   // Módulo do Orientador: entra com a conta Google; quem decide se a conta tem acesso são as regras do Firestore.
   async entrarOrientador(){
     if(!auth.currentUser) await signInWithPopup(auth, new GoogleAuthProvider());
     try {
-      await getDoc(doc(db, "acesso", "orientador"));
+      await fs.getDocFromServer(doc(db, "acesso", "orientador"));
+      await limparSalas(fs, db, auth.currentUser.uid);
       return true;
     } catch(e){
       if(e && e.code === "permission-denied"){ await signOut(auth).catch(()=>{}); return false; }
@@ -2616,10 +2620,11 @@ window.LabFB = {
   },
   async sairOrientador(){ await signOut(auth).catch(()=>{}); },
   async criarSessao(codigoAnterior){
-    const anterior = codigoAnterior ? doc(db, "sessoes", codigoAnterior) : null;
+    const anterior = codigoAnterior ? doc(db, colecao(codigoAnterior), codigoAnterior) : null;
     for(let tentativa = 0; tentativa < 5; tentativa++){
       const codigo = gerarCodigoSessao();
-      const ref = doc(db, "sessoes", codigo);
+      const ref = doc(db, "salas-delineamentos", codigo);
+      if (colecao(codigo) === "sessoes") continue;
       const criada = await runTransaction(db, async tx => {
         if((await tx.get(ref)).exists()) return false;
         const sessaoAnterior = anterior ? await tx.get(anterior) : null;
@@ -2627,6 +2632,7 @@ window.LabFB = {
           tx.update(anterior, { ativa: false, encerradaEmMs: Date.now() });
         }
         tx.set(ref, {
+          dono: auth.currentUser.uid,
           ativa: true,
           projeto: PROJETO,
           criadaEm: serverTimestamp(),
@@ -2639,34 +2645,34 @@ window.LabFB = {
     throw new Error('Não foi possível reservar um código de sala.');
   },
   async encerrarSessao(codigo){
-    await updateDoc(doc(db, "sessoes", codigo), { ativa: false, encerradaEmMs: Date.now() });
+    await updateDoc(doc(db, colecao(codigo), codigo), { ativa: false, encerradaEmMs: Date.now() });
   },
   async sessaoAtiva(codigo){
-    const ref = doc(db, "sessoes", codigo);
-    const snap = await getDoc(ref);
+    const snap = await localizar(codigo);
     if(!snap.exists()) return false;
     const d = snap.data();
     return d.ativa === true && (d.projeto || PROJETO) === PROJETO;
   },
   async entrarAluno(codigo, alunoId, dados){
-    const ref = doc(db, "sessoes", codigo, "alunos", alunoId);
+    const ref = doc(db, colecao(codigo), codigo, "alunos", alunoId);
     await setDoc(ref, {
       ...dados,
       projeto: PROJETO,
-      atualizadoEmMs: Date.now()
+      atualizadoEm:serverTimestamp(), atualizadoEmMs: Date.now()
     }, { merge: true });
   },
   async atualizarAluno(codigo, alunoId, dados){
-    const ref = doc(db, "sessoes", codigo, "alunos", alunoId);
+    const ref = doc(db, colecao(codigo), codigo, "alunos", alunoId);
     await setDoc(ref, {
       ...dados,
       projeto: PROJETO,
-      atualizadoEmMs: Date.now()
+      atualizadoEm:serverTimestamp(), atualizadoEmMs: Date.now()
     }, { merge: true });
   },
   ouvirAlunos(codigo, callback){
-    const col = collection(db, "sessoes", codigo, "alunos");
-    return onSnapshot(col, (snap) => {
+    const col = collection(db, colecao(codigo), codigo, "alunos");
+    const parar = acompanhar(fs, db, colecao(codigo) + '/' + codigo, auth.currentUser.uid, 'dono');
+    const sair = onSnapshot(col, (snap) => {
       const lista = [];
       snap.forEach(docu => lista.push({ id: docu.id, ...docu.data() }));
       console.log("alunos snapshot", codigo, lista.length);
@@ -2675,9 +2681,10 @@ window.LabFB = {
       console.error("ouvirAlunos", err);
       callback([]);
     });
+    return () => { parar(); sair(); };
   },
   async listarAlunos(codigo){
-    const col = collection(db, "sessoes", codigo, "alunos");
+    const col = collection(db, colecao(codigo), codigo, "alunos");
     const snap = await getDocs(col);
     const lista = [];
     snap.forEach(docu => lista.push({ id: docu.id, ...docu.data() }));

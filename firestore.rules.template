@@ -4,6 +4,28 @@ rules_version = '2';
 // Preencha EMAIL_ORIENTADOR no console com a conta já autorizada no projeto.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function emLimpeza(d) { return d.get('limpandoEm', null) is timestamp; }
+    function vencida(d) {
+      let criada = d.get('criadaEm', d.get('em', d.get('criadaEmMs', null)));
+      let ultima = d.get('atividadeEm', criada);
+      let limite = request.time.toMillis() - 3600000;
+      return ((ultima is timestamp && ultima.toMillis() < limite) || (ultima is int && ultima < limite))
+        && d.get('encerradaEmMs', 0) < limite && d.get('encerradaEm', 0) < limite;
+    }
+    function transicaoLimpeza() {
+      let d = resource.data;
+      let n = request.resource.data;
+      let mudou = n.diff(d).affectedKeys();
+      return (!emLimpeza(d) && mudou.hasOnly(['limpandoEm']) && n.get('limpandoEm', null) == request.time && vencida(d))
+          || (emLimpeza(d) && mudou.hasOnly(['atividadeEm','limpandoEm']) && !('limpandoEm' in n) && n.atividadeEm == request.time);
+    }
+    function gravacaoNormal() {
+      let d = resource.data;
+      let n = request.resource.data;
+      return !emLimpeza(d) && !('limpandoEm' in n)
+        && (!n.diff(d).affectedKeys().hasAny(['atividadeEm']) || n.atividadeEm == request.time);
+    }
+
     function dono() {
       return request.auth != null
         && request.auth.token.email == "EMAIL_ORIENTADOR"
@@ -14,35 +36,50 @@ service cloud.firestore {
       return p in ["instrumentos-coleta", "delineamentos"];
     }
 
-    match /sessoes/{codigo} {
-      allow create: if dono()
+    // Cada atividade mantém sua coleção. O nome anterior continua legível para a transição.
+    function mapaPesquisa() {
+      return {
+        'salas-delineamentos': 'delineamentos',
+        'salas-instrumentos-coleta': 'instrumentos-coleta'
+      };
+    }
+    function aceitaPesquisa(g) { return g == 'sessoes' || g in mapaPesquisa(); }
+    match /{grupoPesquisa}/{codigo} {
+      allow create: if aceitaPesquisa(grupoPesquisa) && (grupoPesquisa == 'sessoes' || mapaPesquisa()[grupoPesquisa] == request.resource.data.projeto)
+        && dono()
         && request.resource.data.ativa == true
         && projetoValido(request.resource.data.projeto)
-        && request.resource.data.criadaEmMs is int;
+        && request.resource.data.criadaEmMs is int
+        && request.resource.data.get('dono',request.auth.uid) == request.auth.uid
+        && !('limpandoEm' in request.resource.data);
 
       // O aluno consulta apenas a sessão indicada pelo código ou QR.
-      allow get: if true;
-      allow list: if dono();
+      allow get: if aceitaPesquisa(grupoPesquisa) && true;
+      allow list: if aceitaPesquisa(grupoPesquisa) && dono();
 
-      allow update: if dono()
+      function titular(d) { return dono() && d.get('dono',request.auth.uid) == request.auth.uid && projetoValido(d.projeto); }
+      function apagar(d) { return titular(d) && emLimpeza(d); }
+      allow update: if aceitaPesquisa(grupoPesquisa) && titular(resource.data) && transicaoLimpeza();
+      allow update: if aceitaPesquisa(grupoPesquisa) && titular(resource.data) && gravacaoNormal()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['dono','criadaEm','criadaEmMs'])
         && projetoValido(resource.data.projeto)
         && request.resource.data.projeto == resource.data.projeto;
 
-      allow delete: if false;
+      allow delete: if aceitaPesquisa(grupoPesquisa) && apagar(resource.data);
 
       match /alunos/{alunoId} {
-        allow read: if dono();
+        allow read: if aceitaPesquisa(grupoPesquisa) && dono();
 
         // Os alunos continuam enviando o progresso sem uma conta Google.
-        allow create, update: if progressoDaSessao(codigo);
-        allow delete: if false;
+        allow create, update: if aceitaPesquisa(grupoPesquisa) && progressoDaSessao(grupoPesquisa, codigo);
+        allow delete: if aceitaPesquisa(grupoPesquisa) && apagar(get(/databases/$(database)/documents/$(grupoPesquisa)/$(codigo)).data);
       }
     }
 
-    function progressoDaSessao(codigo) {
-      let sessao = get(/databases/$(database)/documents/sessoes/$(codigo)).data;
+    function progressoDaSessao(grupoPesquisa, codigo) {
+      let sessao = get(/databases/$(database)/documents/$(grupoPesquisa)/$(codigo)).data;
       let projeto = sessao.get("projeto", "delineamentos");
-      return sessao.ativa == true
+      return sessao.ativa == true && !emLimpeza(sessao)
         && projetoValido(projeto)
         && request.resource.data.projeto == projeto;
     }

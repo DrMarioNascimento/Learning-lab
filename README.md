@@ -1,5 +1,12 @@
 # Learning Lab — Laboratório do Pesquisador
 
+## Salas e relatórios temporários
+
+As atividades usam `salas-delineamentos` e `salas-instrumentos-coleta`. O orientador autorizado permanece o mesmo. Os códigos anteriores continuam em `sessoes` até a limpeza.
+
+No próximo acesso do responsável, o jogo apaga suas salas com mais de uma hora sem atividade e os registros das partidas correspondentes. Uma sessão conectada envia sinais periódicos. Se quiser guardar resultados, exporte os relatórios antes de sair. A verificação usa o próprio navegador e o Firestore, sem serviço agendado.
+
+
 ## Regras do Firestore
 
 O modo de turma usa o projeto `laboratoriodopesquisador`. Antes de publicar regras, confirme esse ID no [console do projeto](https://console.firebase.google.com/project/laboratoriodopesquisador/firestore/databases/-default-/security/rules). O arquivo [firestore.rules.template](firestore.rules.template) contém a revisão de referência. Na cópia para o console, substitua `EMAIL_ORIENTADOR` pela conta Google já autorizada na revisão ativa.

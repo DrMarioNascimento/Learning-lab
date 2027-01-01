@@ -174,22 +174,26 @@ async function exportFinalImage(){if(!window.html2canvas){notice('O recurso de i
 function notice(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),2800)}window.addEventListener('labfb-ready',()=>{if(T.codigo)listenTeacherRoom(T.codigo)},{once:true});render();
 </script>
 <script type="module">
+import { acompanhar, limparSalas, caminhos } from '../inatividade.mjs';
+import * as fs from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js';
 import{initializeApp}from"https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import{getFirestore,doc,setDoc,getDoc,updateDoc,runTransaction,collection,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut}from"https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyAXjrSQUbsK9EMp5gxMyFHzQjIVDIzOuRw",authDomain:"laboratoriodopesquisador.firebaseapp.com",projectId:"laboratoriodopesquisador",storageBucket:"laboratoriodopesquisador.firebasestorage.app",messagingSenderId:"779464235643",appId:"1:779464235643:web:7a9c220660f07531f720de",measurementId:"G-QZ5RQ5RJQG"};
 const firebaseApp=initializeApp(firebaseConfig),db=getFirestore(firebaseApp),auth=getAuth(firebaseApp);
+const { colecao, localizar } = caminhos(fs, db, 'instrumentos-coleta');
 window.LabFB={
  // Módulo do Orientador: entra com a conta Google; quem decide se a conta tem acesso são as regras do Firestore.
- async entrarOrientador(){if(!auth.currentUser)await signInWithPopup(auth,new GoogleAuthProvider());try{await getDoc(doc(db,"acesso","orientador"));return true}catch(e){if(e&&e.code==="permission-denied"){await signOut(auth).catch(()=>{});return false}throw e}},
+ async entrarOrientador(){if(!auth.currentUser)await signInWithPopup(auth,new GoogleAuthProvider());try{await fs.getDocFromServer(doc(db,"acesso","orientador"));await limparSalas(fs, db, auth.currentUser.uid);return true}catch(e){if(e&&e.code==="permission-denied"){await signOut(auth).catch(()=>{});return false}throw e}},
  async sairOrientador(){await signOut(auth).catch(()=>{})},
  async criarSessao(){
   for(let tentativa = 0; tentativa < 5; tentativa++){
    const codigo = 'IC' + String(Math.floor(1000 + Math.random() * 9000));
-   const ref = doc(db, "sessoes", codigo);
+   const ref = doc(db, "salas-instrumentos-coleta", codigo);
+    if (colecao(codigo) === "sessoes") continue;
    const criada = await runTransaction(db, async tx => {
     if((await tx.get(ref)).exists()) return false;
-    tx.set(ref, {ativa:true,projeto:"instrumentos-coleta",criadaEm:serverTimestamp(),criadaEmMs:Date.now()});
+    tx.set(ref, {dono:auth.currentUser.uid,ativa:true,projeto:"instrumentos-coleta",criadaEm:serverTimestamp(),criadaEmMs:Date.now()});
     return true;
    });
    if(criada) return codigo;
@@ -197,12 +201,14 @@ window.LabFB={
   throw new Error('Não foi possível reservar um código de sala.');
  },
  async encerrarSessao(codigo){
-  await updateDoc(doc(db,"sessoes",codigo),{ativa:false,encerradaEmMs:Date.now()});
+  await updateDoc(doc(db,colecao(codigo),codigo),{ativa:false,encerradaEmMs:Date.now()});
  },
- async sessaoAtiva(codigo){const snap=await getDoc(doc(db,"sessoes",codigo));if(!snap.exists())return false;const d=snap.data();return d.ativa===true&&d.projeto==="instrumentos-coleta"},
- async entrarAluno(codigo,alunoId,dados){await setDoc(doc(db,"sessoes",codigo,"alunos",alunoId),{...dados,entrouEmMs:Date.now(),atualizadoEmMs:Date.now()},{merge:true})},
- async atualizarAluno(codigo,alunoId,dados){await setDoc(doc(db,"sessoes",codigo,"alunos",alunoId),{...dados,atualizadoEmMs:Date.now()},{merge:true})},
- ouvirAlunos(codigo,callback){return onSnapshot(collection(db,"sessoes",codigo,"alunos"),snap=>{const lista=[];snap.forEach(d=>lista.push({id:d.id,...d.data()}));callback(lista)},e=>{console.error(e);notice("A conexão da sala foi interrompida.")})}
+ async sessaoAtiva(codigo){const snap=await localizar(codigo);if(!snap.exists())return false;const d=snap.data();return d.ativa===true&&d.projeto==="instrumentos-coleta"},
+ async entrarAluno(codigo,alunoId,dados){await setDoc(doc(db,colecao(codigo),codigo,"alunos",alunoId),{...dados,entrouEmMs:Date.now(),atualizadoEm:serverTimestamp(), atualizadoEmMs:Date.now()},{merge:true})},
+ async atualizarAluno(codigo,alunoId,dados){await setDoc(doc(db,colecao(codigo),codigo,"alunos",alunoId),{...dados,atualizadoEm:serverTimestamp(), atualizadoEmMs:Date.now()},{merge:true})},
+ ouvirAlunos(codigo,callback){const parar = acompanhar(fs, db, colecao(codigo) + '/' + codigo, auth.currentUser.uid, 'dono');
+    const sair = onSnapshot(collection(db,colecao(codigo),codigo,"alunos"),snap=>{const lista=[];snap.forEach(d=>lista.push({id:d.id,...d.data()}));callback(lista)},e=>{console.error(e);notice("A conexão da sala foi interrompida.")})
+    return () => { parar(); sair(); };}
 };
 window.dispatchEvent(new Event('labfb-ready'));
 </script></body></html>
